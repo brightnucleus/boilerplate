@@ -36,7 +36,7 @@ class Validation
      */
     public static function validatePascalCase($string)
     {
-        if (SetupHelper::getPascalCase($string) === $string) {
+        if (preg_match('/^[A-Z][a-zA-Z0-9]*$/D', $string)) {
             return (string)$string;
         }
 
@@ -60,7 +60,7 @@ class Validation
      */
     public static function validateLowerCase($string)
     {
-        if (SetupHelper::getLowerCase($string) === $string) {
+        if (preg_match('/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/D', $string)) {
             return (string)$string;
         }
 
@@ -84,16 +84,26 @@ class Validation
      */
     public static function validateTrimmed($string)
     {
-        if (SetupHelper::trim($string) === $string) {
+        if ($string !== '' && SetupHelper::trim($string) === $string && !preg_match('~[\x00-\x1f]~', $string)) {
             return (string)$string;
         }
 
         throw new InvalidArgumentException(
             sprintf(
-                'Provided string "%1$s" was not trimmed.',
+                'Provided string "%1$s" must be a nonempty, trimmed line of text.',
                 $string
             )
         );
+    }
+
+    public static function validatePhpVersion($string)
+    {
+        if (!preg_match('/^[1-9][0-9]*\.(?:0|[1-9][0-9]*)$/D', $string)
+            || version_compare($string, '8.1', '<') || version_compare($string, PHP_VERSION, '>')) {
+            throw new InvalidArgumentException('Choose a PHP version from 8.1 through the current PHP CLI.');
+        }
+
+        return $string;
     }
 
     /**
@@ -132,7 +142,8 @@ class Validation
      */
     public static function validateURL($string)
     {
-        if (filter_var($string, FILTER_VALIDATE_URL)) {
+        if (filter_var($string, FILTER_VALIDATE_URL)
+            && in_array(parse_url($string, PHP_URL_SCHEME), ['http', 'https'], true)) {
             return (string)$string;
         }
 
@@ -156,7 +167,8 @@ class Validation
      */
     public static function validateYear($string)
     {
-        if (preg_match('/^([0-9]{4})(?:\s?[-|,]\s?([0-9]{4}))?$/', $string)) {
+        if (preg_match('/^([0-9]{4})(?: ?[-,] ?([0-9]{4}))?$/D', $string, $years)
+            && (!isset($years[2]) || $years[1] <= $years[2])) {
             return (string)$string;
         }
 
@@ -180,7 +192,8 @@ class Validation
      */
     public static function validateDate($string)
     {
-        if (strtotime($string)) {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $string, $parts)
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
             return (string)$string;
         }
 

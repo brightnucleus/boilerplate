@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<ruleset name="{{VendorPC}} {{PackagePC}}">
+    <file>config</file>
+    <file>src</file>
+    <file>tests</file>
+    <rule ref="PSR12"/>
+</ruleset>

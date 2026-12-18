@@ -13,17 +13,13 @@ namespace BrightNucleus\Boilerplate\Scripts;
 
 use BrightNucleus\Boilerplate\Scripts\Task\AskAboutProjectParameters;
 use BrightNucleus\Boilerplate\Scripts\Task\InitializeVCS;
-use BrightNucleus\Boilerplate\Scripts\Task\MoveTemplateFilesToRootFolder;
-use BrightNucleus\Boilerplate\Scripts\Task\RemoveConfigFolder;
-use BrightNucleus\Boilerplate\Scripts\Task\RemoveExistingRootFiles;
-use BrightNucleus\Boilerplate\Scripts\Task\RemoveOriginalVCSData;
-use BrightNucleus\Boilerplate\Scripts\Task\RemoveTemplatesFolder;
-use BrightNucleus\Boilerplate\Scripts\Task\RemoveVendorFolder;
 use BrightNucleus\Boilerplate\Scripts\Task\ReplacePlaceholdersInTemplateFiles;
 use BrightNucleus\Boilerplate\Scripts\Task\VerifyProjectParameters;
 use BrightNucleus\Config\ConfigFactory;
 use BrightNucleus\Config\ConfigInterface;
 use Composer\Script\Event;
+use Composer\Util\Filesystem;
+use RuntimeException;
 
 /**
  * Class Setup.
@@ -35,6 +31,7 @@ use Composer\Script\Event;
  */
 class Setup
 {
+    private const GENERATOR_DIRECTORIES = ['_config', '_templates', '_scripts'];
 
     /**
      * Run the setup, one task at a time.
@@ -45,6 +42,24 @@ class Setup
      */
     public static function run(Event $event)
     {
+        $root = SetupHelper::getRootFolder();
+        $vendor = $event->getComposer()->getConfig()->get('vendor-dir');
+        if (realpath($root) !== getcwd() || !is_dir($vendor) || realpath($vendor) !== realpath($root . '/vendor')
+            || is_link($root . '/vendor') || file_exists($root . '/.git') || is_link($root . '/.git')) {
+            throw new RuntimeException('Run composer create-project in a fresh target with a local vendor directory.');
+        }
+        foreach (self::GENERATOR_DIRECTORIES as $folder) {
+            if (!is_dir("$root/$folder") || is_link("$root/$folder")) {
+                throw new RuntimeException("Expected a local $folder directory.");
+            }
+        }
+
+        foreach (['GIT_DIR', 'GIT_COMMON_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY'] as $variable) {
+            if (getenv($variable) !== false) {
+                throw new RuntimeException("Unset $variable before creating a new repository.");
+            }
+        }
+
         $event->getIO()->write('<info>Now running setup tasks...</info>');
         $config = static::getConfig($event);
         $tasks  = static::getSetupTasks($event);
@@ -59,7 +74,13 @@ class Setup
             );
             $taskStep->complete();
         }
-        $event->getIO()->write('<info>Setup tasks complete, cleaning up...</info>');
+        // Composer manages VCS history and reconciles vendor against the new manifest.
+        $filesystem = new Filesystem();
+        foreach (self::GENERATOR_DIRECTORIES as $folder) {
+            if (!$filesystem->removeDirectory("$root/$folder")) {
+                throw new RuntimeException("Failed to remove $folder from the generated project.");
+            }
+        }
     }
 
     /**
@@ -88,17 +109,8 @@ class Setup
         return [
             AskAboutProjectParameters::class,
             VerifyProjectParameters::class,
-            RemoveExistingRootFiles::class,
             ReplacePlaceholdersInTemplateFiles::class,
-            MoveTemplateFilesToRootFolder::class,
-            RemoveConfigFolder::class,
-            RemoveTemplatesFolder::class,
-            RemoveOriginalVCSData::class,
             InitializeVCS::class,
-
-            // Removing the vendor folder also removes the autoloader,
-            // so this task needs to run last.
-            RemoveVendorFolder::class,
         ];
     }
 
@@ -126,7 +138,12 @@ class Setup
             ? $extra[$key]['config-prefix']
             : 'BrightNucleus/Boilerplate';
 
-        return ConfigFactory::create(__DIR__ . '/../' . $configFile)
-                            ->getSubConfig($configPrefix);
+        $root = realpath(SetupHelper::getRootFolder());
+        $path = realpath($root . '/' . $configFile);
+        if (!$path || !is_file($path) || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException('Use a configuration file inside the new project.');
+        }
+
+        return ConfigFactory::create($path)->getSubConfig($configPrefix);
     }
 }

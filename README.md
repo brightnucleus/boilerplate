@@ -20,17 +20,32 @@ Boilerplate package you can use to quickly create a new package from scratch.
 
 ## Basic Usage
 
-To create a new package using composer, use the following command:
+Use PHP 8.3 or newer, Git and Composer 2.2+ with mbstring and XML enabled.
+The last tag, v0.1.7, still uses Composer 1. To try the current generator,
+run this from the directory containing your `boilerplate` checkout.
 
-```BASH
-composer create-project brightnucleus/boilerplate <package-folder>
+```sh
+composer create-project --no-plugins \
+  --repository='{"type":"path","url":"./boilerplate","options":{"symlink":false,"versions":{"brightnucleus/boilerplate":"dev-master"}}}' \
+  brightnucleus/boilerplate my-library dev-master
 ```
 
-This will create a new folder called `<package-folder>`, clone the `brightnucleus/boilerplate` package into that folder, and run the setup scripts. These scripts will ask you several questions about the package you want to create.
+Choose an empty target and answer the prompts for the library and author.
+The suggested minimum is PHP 8.3. You can enter a different major and minor
+version from 8.1 through the running CLI. On PHP 8.1 and 8.2 you must choose
+a compatible minimum. `--no-interaction` validates and uses the configured
+defaults, including the author details.
+
+Setup initializes a new Git repository, replaces the generator files and
+lets Composer install the library's dependencies. It runs `composer check`
+for PHP syntax, PSR-12 and PHPUnit. If one of those checks fails, inspect
+the new project and rerun the check there. Use a fresh target to regenerate.
 
 ## Customizing The Generated Boilerplate
 
-If you want to use this package for your own purposes, you can either fork it and adapt the workflow and templates with some simple tweaks, or you can require it through Composer to extend it.
+Customize a copy of the generator before running `create-project`. The
+configuration must be inside the project. Setup removes `_config`, `_templates`
+and `_scripts` from the generated project after the setup tasks succeed.
 
 ### Providing A Custom Config File
 
@@ -60,7 +75,10 @@ The templates can be found in the `_templates` folder and can have an optional `
 
 If there are subfolders within `_templates`, these subfolders and their content will also be mirrored within the root folder. So, you can build the entire file structure that will later land in your package root folder within this `_templates` folder.
 
-Adding a new template is just a matter of adding a new file within that structure.
+Use new directories for template output. Setup rejects linked paths, unknown
+placeholders and collisions with existing files except for the generator's
+own root templates. JSON placeholders are escaped as string contents. Other
+files receive the validated values as plain text.
 
 ### Changing The Placeholders
 
@@ -180,12 +198,7 @@ class Setup
             DisplayBoilerplateLogo::class, // <-- We've added our new task step here.
             AskAboutProjectParameters::class,
             VerifyProjectParameters::class,
-            RemoveExistingRootFiles::class,
             ReplacePlaceholdersInTemplateFiles::class,
-            MoveTemplateFilesToRootFolder::class,
-            RemoveConfigFolder::class,
-            RemoveTemplatesFolder::class,
-            RemoveOriginalVCSData::class,
             InitializeVCS::class,
         ];
     }

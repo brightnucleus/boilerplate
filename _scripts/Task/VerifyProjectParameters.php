@@ -31,7 +31,7 @@ class VerifyProjectParameters extends AbstractTask
      */
     public function complete()
     {
-        $this->io->write('<info>Summary :</info>');
+        $this->io->write('<info>Project settings</info>');
         foreach ($this->getConfigKey('Placeholders') as $placeholder) {
             $this->io->write(
                 sprintf(

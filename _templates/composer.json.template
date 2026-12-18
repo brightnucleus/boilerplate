@@ -1,25 +1,37 @@
 {
   "name": "{{vendor}}/{{package}}",
   "description": "{{description}}",
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "license": "MIT",
   "authors": [
     {
       "name": "{{author}}",
-      "email": "{{email}}"
+      "email": "{{email}}",
+      "homepage": "{{url}}"
     }
   ],
   "require": {
-    "brightnucleus/exceptions": ">=0.2",
-    "brightnucleus/config": ">=0.4.3"
+    "php": ">={{php}}",
+    "brightnucleus/config": "^0.5.1"
   },
   "require-dev": {
-    "phpunit/phpunit": "^5 || ^6 || ^7 || ^8 || ^9"
+    "php-parallel-lint/php-parallel-lint": "^1.4",
+    "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5 || ^13.0",
+    "squizlabs/php_codesniffer": "^4"
   },
   "autoload": {
     "psr-4": {
       "{{VendorPC}}\\{{PackagePC}}\\": "src/"
     }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "{{VendorPC}}\\{{PackagePC}}\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "lint": "@php vendor/bin/parallel-lint config src tests",
+    "cs-check": "@php vendor/bin/phpcs",
+    "test": "@php vendor/bin/phpunit",
+    "check": ["@lint", "@cs-check", "@test"]
   }
 }

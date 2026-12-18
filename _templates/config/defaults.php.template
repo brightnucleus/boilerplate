@@ -1,29 +1,11 @@
 <?php
-/**
- * {{Vendor}} {{Package}}.
- *
- * {{description}}
- *
- * @package   {{VendorPC}}\{{PackagePC}}
- * @author    {{author}} <{{email}}>
- * @license   MIT
- * @link      {{url}}
- * @copyright {{year}} {{author}}, {{Vendor}}
- */
 
-namespace {{VendorPC}}\{{PackagePC}};
+declare(strict_types=1);
 
-/*
- * Configuration for {{Vendor}} {{Package}}.
- */
-$configuration = [
-];
-
-/*
- * Return the configuration with a vendor/package prefix.
- */
 return [
     '{{VendorPC}}' => [
-        '{{PackagePC}}' => $configuration,
+        '{{PackagePC}}' => [
+            'name' => '{{vendor}}/{{package}}',
+        ],
     ],
 ];

@@ -15,17 +15,6 @@ use BrightNucleus\Boilerplate\Scripts\SetupHelper;
 use BrightNucleus\Boilerplate\Scripts\Validation;
 
 /*
- * Folder layout.
- */
-$folders = [
-    'config'    => SetupHelper::getFolder('_config'),
-    'scripts'   => SetupHelper::getFolder('_scripts'),
-    'templates' => SetupHelper::getFolder('_templates'),
-    'vendor'    => SetupHelper::getFolder('vendor'),
-    'vcs'       => SetupHelper::getFolder('.git'),
-];
-
-/*
  * Placeholder definitions.
  */
 $placeholders = [
@@ -77,7 +66,13 @@ $placeholders = [
         'name'        => 'Package description',
         'description' => 'The package description in one sentence.',
         'validation'  => function ($placeholder) { return Validation::validateTrimmed($placeholder); },
-        'default'     => 'TODO: Describe what this package is all about.',
+        'default'     => 'A reusable PHP library.',
+    ],
+    'php'         => [
+        'name'        => 'Minimum PHP version',
+        'description' => 'Major and minor version, from 8.1 through the current PHP CLI.',
+        'validation'  => [Validation::class, 'validatePhpVersion'],
+        'default'     => '8.3',
     ],
     'author'      => [
         'name'        => 'Author name',
@@ -114,7 +109,6 @@ $placeholders = [
 return [
     'BrightNucleus' => [
         'Boilerplate' => [
-            'Folders'           => $folders,
             'Placeholders'      => $placeholders,
             'TemplateExtension' => '.template',
         ],

@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{VendorPC}}\{{PackagePC}};
+
+use BrightNucleus\Config\ConfigFactory;
+use BrightNucleus\Config\ConfigInterface;
+
+final class Package
+{
+    private ConfigInterface $config;
+
+    public function __construct(?ConfigInterface $config = null)
+    {
+        $this->config = $config ?? ConfigFactory::createSubConfig(
+            __DIR__ . '/../config/defaults.php',
+            '{{VendorPC}}',
+            '{{PackagePC}}'
+        );
+    }
+
+    public function name(): string
+    {
+        return $this->config->getKey('name');
+    }
+}

@@ -11,8 +11,6 @@
 
 namespace BrightNucleus\Boilerplate\Scripts\Task;
 
-use Exception;
-
 /**
  * Class AskAboutProjectParameters.
  *
@@ -35,26 +33,19 @@ class AskAboutProjectParameters extends AbstractTask
     {
         foreach ($this->getConfigKey('Placeholders') as $key => $data) {
             $default = $data['default'];
-            if (is_callable($default)) {
+            if (!is_string($default) && is_callable($default)) {
                 $default = $default($this->getConfigKey('Placeholders'));
             }
 
-            $value = $default;
-            try {
-                $value = $this->io->askAndValidate(
-                    sprintf(
-                        '<question>%1$s</question> [%2$s] <info>Default: "%3$s"</info> ? ',
-                        $data['name'],
-                        $data['description'],
-                        $default
-                    ),
-                    $data['validation'],
-                    null,
-                    $default
-                );
-            } catch (Exception $exception) {
-                // Fail silently.
-            }
+            $prompt = sprintf(
+                '<question>%s</question> [%s] <info>Default "%s"</info> ? ',
+                $data['name'],
+                $data['description'],
+                $default
+            );
+            $value = $this->io->isInteractive()
+                ? $this->io->askAndValidate($prompt, $data['validation'], 3, $default)
+                : $data['validation']($default);
 
             $this->config['Placeholders'][$key]['value'] = $value;
         }

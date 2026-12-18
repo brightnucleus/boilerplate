@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{VendorPC}}\{{PackagePC}}\Tests;
+
+use BrightNucleus\Config\ConfigFactory;
+use {{VendorPC}}\{{PackagePC}}\Package;
+use PHPUnit\Framework\TestCase;
+
+final class PackageTest extends TestCase
+{
+    public function testLoadsPackageDefaults(): void
+    {
+        self::assertSame('{{vendor}}/{{package}}', (new Package())->name());
+    }
+
+    public function testAcceptsCustomConfiguration(): void
+    {
+        $config = ConfigFactory::createFromArray(['name' => 'example/custom']);
+
+        self::assertSame('example/custom', (new Package($config))->name());
+    }
+}

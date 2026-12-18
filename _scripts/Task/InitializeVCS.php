@@ -35,14 +35,8 @@ class InitializeVCS extends AbstractTask
      */
     public function complete()
     {
-        $folder  = SetupHelper::getRootFolder();
-        $command = sprintf(
-            'cd %1$s && git init',
-            escapeshellarg($folder)
-        );
-
-        exec($command, $output, $return);
-
+        $folder = SetupHelper::getRootFolder();
+        exec('git init --quiet ' . escapeshellarg($folder), $output, $return);
         if (0 !== $return) {
             throw new RuntimeException(
                 sprintf(
